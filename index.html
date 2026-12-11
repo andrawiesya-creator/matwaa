@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakura Academy — Misi Peluang</title>
+<style>
+:root{--pink:#ff79ad;--pink2:#ffd4e5;--purple:#8065b5;--ink:#392e4c;--cream:#fff9fc;--green:#56a889}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:linear-gradient(135deg,#ffe7f0,#eee8ff 55%,#e4f6f0);min-height:100vh}
+header{padding:22px 18px 12px;text-align:center}.tag{display:inline-block;background:#fff9;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--purple)}
+h1{font-size:clamp(27px,5vw,42px);margin:10px 0 4px}.subtitle{margin:0;color:#71647f}
+main{max-width:920px;margin:0 auto;padding:14px 18px 42px}.hud{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0 18px}.pill{background:#ffffffc9;border:1px solid #fff;padding:9px 14px;border-radius:14px;font-weight:700;box-shadow:0 5px 18px #9a6b9915}
+.panel{background:#ffffffdf;border:1px solid #fff;border-radius:24px;padding:clamp(18px,4vw,30px);box-shadow:0 14px 40px #74527b18}
+.scene{display:flex;align-items:center;justify-content:center;gap:12px;min-height:105px;margin-bottom:14px;background:linear-gradient(120deg,#fff0f6,#f4efff);border-radius:18px;font-size:42px}
+h2{margin:4px 0 8px;font-size:22px}.muted{color:#766b81;line-height:1.55}.question{font-size:18px;font-weight:750;margin:18px 0 12px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.answer{border:2px solid #eaddec;background:#fff;border-radius:14px;padding:13px;text-align:left;color:var(--ink);font:inherit;font-weight:650;cursor:pointer;transition:.15s}.answer:hover{border-color:var(--pink);transform:translateY(-2px)}.answer:disabled{cursor:default;transform:none}.answer.correct{border-color:var(--green);background:#eafff5}.answer.wrong{border-color:#e58c9f;background:#fff0f3}
+.feedback{margin-top:14px;padding:13px 15px;border-radius:14px;background:#f7f2ff;line-height:1.5;display:none}.feedback.show{display:block}
+.action{border:0;border-radius:14px;padding:12px 19px;background:var(--purple);color:white;font:inherit;font-weight:800;cursor:pointer;margin-top:15px}.action:hover{filter:brightness(1.07)}.action:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:9px;background:#eee4f1;border-radius:99px;overflow:hidden;margin:14px 0 18px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple));transition:width .3s}
+.small{font-size:13px;color:#81758b}.hidden{display:none!important}
+.result{text-align:center}.big{font-size:62px;margin:10px}.footer{text-align:center;margin-top:16px;color:#877b91;font-size:12px}
+@media(max-width:560px){.answers{grid-template-columns:1fr}.scene{font-size:35px}.panel{border-radius:20px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">GAME MATEMATIKA • KELAS XII</span>
+  <h1>🌸 Sakura Academy: Misi Peluang</h1>
+  <p class="subtitle">Jelajahi festival sekolah, pecahkan soal peluang, dan kumpulkan kelopak sakura!</p>
+</header>
+<main>
+  <div class="hud">
+    <div class="pill">🌸 Kelopak: <span id="score">0</span></div>
+    <div class="pill">🧩 Level: <span id="round">1</span>/6</div>
+    <div class="pill">⭐ Benar: <span id="right">0</span></div>
+  </div>
+  <section class="panel" id="game">
+    <div class="scene" aria-label="Ilustrasi festival sekolah"><span>🏫</span><span>🌸</span><span>🎪</span><span>🌸</span><span>🎐</span></div>
+    <h2 id="place">Festival Musim Semi</h2>
+    <p class="muted" id="story">Kamu sedang berkeliling di festival Sakura Academy. Untuk mendapatkan kelopak sakura, jawab pertanyaan peluang di setiap stan. Jawaban benar akan memberimu satu kelopak!</p>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="question" id="question">Siap memulai tantangan peluang?</div>
+    <div class="answers" id="answers">
+      <button class="answer" onclick="startGame()">Mulai petualangan 🌸</button>
+    </div>
+    <div class="feedback" id="feedback" role="status"></div>
+    <button class="action hidden" id="next" onclick="nextQuestion()">Lanjut ➜</button>
+    <p class="small">Materi: ruang sampel, peluang kejadian, komplemen, dan frekuensi harapan.</p>
+  </section>
+  <section class="panel result hidden" id="result">
+    <div class="big" id="medal">🏆</div>
+    <h2>Festival selesai!</h2>
+    <p id="summary" class="muted"></p>
+    <p id="grade" style="font-size:22px;font-weight:850"></p>
+    <button class="action" onclick="restart()">Main lagi ↻</button>
+  </section>
+  <div class="footer">Sakura Academy • Belajar peluang sambil bermain</div>
+</main>
+<script>
+const questions=[
+ {place:"Stan Undian",story:"Di stan undian terdapat 5 kupon: 2 kupon hadiah alat tulis dan 3 kupon hadiah stiker. Kamu mengambil satu kupon secara acak.",q:"Berapa peluang mendapatkan hadiah alat tulis?",opts:["2/5","3/5","1/2","2/3"],a:0,ex:"Ada 2 kupon alat tulis dari total 5 kupon. Jadi P = 2/5."},
+ {place:"Kolam Koin",story:"Kamu melempar satu koin yang memiliki sisi angka dan gambar.",q:"Peluang muncul sisi gambar adalah ...",opts:["0","1/4","1/2","1"],a:2,ex:"Ruang sampelnya {angka, gambar}. Ada 1 hasil yang diinginkan dari 2 kemungkinan, jadi P = 1/2."},
+ {place:"Roda Keberuntungan",story:"Roda dibagi menjadi 8 bagian sama besar: 3 merah, 2 biru, dan 3 kuning.",q:"Peluang jarum berhenti pada warna biru adalah ...",opts:["2/8","3/8","5/8","1/8"],a:0,ex:"Ada 2 bagian biru dari 8 bagian yang sama besar. P(biru) = 2/8 = 1/4."},
+ {place:"Kafe Sekolah",story:"Di etalase ada 4 donat stroberi, 3 donat cokelat, dan 3 donat matcha. Satu donat dipilih secara acak.",q:"Peluang terambil donat yang BUKAN cokelat adalah ...",opts:["3/10","7/10","4/10","1/10"],a:1,ex:"Total donat 10. Yang bukan cokelat = 4 + 3 = 7. Jadi peluangnya 7/10. Ini juga komplemen dari peluang cokelat."},
+ {place:"Klub Musik",story:"Sebuah dadu bersisi enam dilempar satu kali. Angka pada dadu adalah 1 sampai 6.",q:"Peluang muncul bilangan prima adalah ...",opts:["1/6","1/3","1/2","2/3"],a:2,ex:"Bilangan prima pada dadu adalah 2, 3, dan 5. Ada 3 hasil dari 6 kemungkinan, jadi P = 3/6 = 1/2."},
+ {place:"Panggung Utama",story:"Dalam permainan, peluang menang satu ronde adalah 0,4. Permainan dilakukan sebanyak 20 kali.",q:"Frekuensi harapan untuk menang adalah ...",opts:["4 kali","6 kali","8 kali","12 kali"],a:2,ex:"Frekuensi harapan = n × P(A) = 20 × 0,4 = 8 kali."}
+];
+let index=0,score=0,right=0,locked=false;
+const $=id=>document.getElementById(id);
+function startGame(){index=0;score=0;right=0;$("game").classList.remove("hidden");$("result").classList.add("hidden");render()}
+function render(){
+ locked=false;const q=questions[index];$("score").textContent=score;$("right").textContent=right;$("round").textContent=index+1;
+ $("place").textContent=q.place;$("story").textContent=q.story;$("question").textContent=q.q;$("bar").style.width=(index/questions.length*100)+"%";
+ $("answers").innerHTML="";q.opts.forEach((o,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+o;b.onclick=()=>choose(i);$("answers").appendChild(b)});
+ $("feedback").className="feedback";$("feedback").textContent="";$("next").classList.add("hidden");
+}
+function choose(choice){
+ if(locked)return;locked=true;const q=questions[index];const buttons=[...$("answers").children];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");if(i===choice&&choice!==q.a)b.classList.add("wrong")});
+ if(choice===q.a){score++;right++;$("feedback").innerHTML="✨ <b>Benar!</b> +1 kelopak sakura.<br>"+q.ex}else{$("feedback").innerHTML="Belum tepat, tetap semangat!<br>"+q.ex}
+ $("feedback").classList.add("show");$("score").textContent=score;$("right").textContent=right;$("next").classList.remove("hidden");$("next").textContent=index===questions.length-1?"Lihat hasil 🏆":"Lanjut ➜";
+}
+function nextQuestion(){index++;if(index<questions.length)render();else finish()}
+function finish(){
+ $("game").classList.add("hidden");$("result").classList.remove("hidden");$("bar").style.width="100%";
+ $("summary").textContent=`Kamu berhasil mengumpulkan ${score} dari ${questions.length} kelopak dan menjawab ${right} soal dengan benar.`;
+ let percent=right/questions.length*100;$("grade").textContent=percent===100?"Nilai: 100 — Ahli Peluang!":percent>=66?"Nilai: "+Math.round(percent)+" — Hebat, terus berlatih!":"Nilai: "+Math.round(percent)+" — Jangan menyerah, coba lagi!";
+ $("medal").textContent=percent===100?"👑":percent>=66?"🏆":"🌸";
+}
+function restart(){startGame()}
+</script>
+</body>
+</html>
